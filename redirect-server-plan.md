@@ -261,6 +261,13 @@ Agent C: Phase 4 URL 검증, allowlist, rate limit 보안 구현
 Agent D: Phase 5 테스트 케이스 설계
 ```
 
+Wave 2 산출물:
+
+- `package.json`, `server.js`, `src/app.js`: Node.js + Express 서버, `/health`, `/r` 엔드포인트
+- `src/redirectPage.js`: 모바일 앱 실행 시도와 웹 fallback HTML/JavaScript
+- `src/config.js`, `src/validation.js`, `src/rateLimit.js`, `src/logging.js`: 환경 변수, URL 검증, rate limit, 안전 로그 유틸
+- `test/`: 허용/차단 URL 검증과 서버 엔드포인트 자동화 테스트
+
 Phase 2, Phase 3, Phase 4는 같은 서버 코드 안에서 만날 가능성이 높다. 충돌을 줄이려면 파일 책임을 나누는 것이 좋다.
 
 예시:
