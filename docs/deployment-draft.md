@@ -1,29 +1,29 @@
-# Deployment Draft
+# 배포 초안
 
-## Summary
+## 요약
 
-This draft deploys the redirect server on a Linux mini PC as a Node.js service behind Nginx and Let's Encrypt HTTPS.
+이 초안은 리다이렉트 서버를 리눅스 미니 PC에서 Node.js 서비스로 실행하고, Nginx와 Let's Encrypt HTTPS 뒤에 배치하는 절차를 정리한다.
 
-Deployment defaults:
+배포 기본값:
 
-- Runtime: Node.js LTS
-- App directory: `/opt/redirect-server`
-- Service user: `redirect`
-- Internal app port: `3000`
-- Public domain: configured as `BASE_URL`, for example `https://go.example.com`
-- Reverse proxy: Nginx
-- TLS: Certbot with Let's Encrypt
+- 런타임: Node.js LTS
+- 애플리케이션 경로: `/opt/redirect-server`
+- 서비스 사용자: `redirect`
+- 내부 앱 포트: `3002`
+- 공개 도메인: `BASE_URL`로 설정, 예: `https://go.example.com`
+- 리버스 프록시: Nginx
+- TLS 인증서: Certbot + Let's Encrypt
 
-## Server Preparation
+## 서버 준비
 
-Install baseline packages:
+기본 패키지를 설치한다.
 
 ```sh
 sudo apt update
 sudo apt install -y nodejs npm nginx certbot python3-certbot-nginx
 ```
 
-Create a dedicated user and app directory:
+전용 사용자와 애플리케이션 디렉터리를 만든다.
 
 ```sh
 sudo useradd --system --home /opt/redirect-server --shell /usr/sbin/nologin redirect
@@ -31,19 +31,19 @@ sudo mkdir -p /opt/redirect-server
 sudo chown redirect:redirect /opt/redirect-server
 ```
 
-Deploy the application files into `/opt/redirect-server`, then install production dependencies:
+애플리케이션 파일을 `/opt/redirect-server`에 배포한 뒤 production 의존성을 설치한다.
 
 ```sh
 cd /opt/redirect-server
 sudo -u redirect npm ci --omit=dev
 ```
 
-## Environment File
+## 환경 변수 파일
 
-Create `/etc/redirect-server.env`:
+`/etc/redirect-server.env`를 만든다.
 
 ```sh
-PORT=3000
+PORT=3002
 BASE_URL=https://go.example.com
 ALLOWED_HOSTS=amazon.com,www.amazon.com
 FALLBACK_DELAY_MS=1200
@@ -53,16 +53,16 @@ LOG_LEVEL=info
 NODE_ENV=production
 ```
 
-Protect the environment file:
+환경 변수 파일 권한을 제한한다.
 
 ```sh
 sudo chown root:redirect /etc/redirect-server.env
 sudo chmod 640 /etc/redirect-server.env
 ```
 
-## systemd Service
+## systemd 서비스
 
-Create `/etc/systemd/system/redirect-server.service`:
+`/etc/systemd/system/redirect-server.service`를 만든다.
 
 ```ini
 [Unit]
@@ -88,7 +88,7 @@ ProtectHome=true
 WantedBy=multi-user.target
 ```
 
-Enable and start:
+서비스를 활성화하고 시작한다.
 
 ```sh
 sudo systemctl daemon-reload
@@ -96,9 +96,9 @@ sudo systemctl enable --now redirect-server
 sudo systemctl status redirect-server
 ```
 
-## Nginx Reverse Proxy
+## Nginx 리버스 프록시
 
-Create `/etc/nginx/sites-available/redirect-server`:
+`/etc/nginx/sites-available/redirect-server`를 만든다.
 
 ```nginx
 server {
@@ -106,7 +106,7 @@ server {
     server_name go.example.com;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:3002;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -116,7 +116,7 @@ server {
 }
 ```
 
-Enable the site:
+사이트를 활성화한다.
 
 ```sh
 sudo ln -s /etc/nginx/sites-available/redirect-server /etc/nginx/sites-enabled/redirect-server
@@ -124,22 +124,22 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-Issue HTTPS certificate:
+HTTPS 인증서를 발급한다.
 
 ```sh
 sudo certbot --nginx -d go.example.com
 ```
 
-After Certbot completes, verify the final public endpoints:
+Certbot 완료 후 공개 엔드포인트를 검증한다.
 
 ```sh
 curl -i https://go.example.com/health
 curl -i 'https://go.example.com/r?url=https%3A%2F%2Fwww.amazon.com%2Fdp%2FB08R283HC3'
 ```
 
-## Firewall
+## 방화벽
 
-Allow only SSH, HTTP, and HTTPS from outside:
+외부에서는 SSH, HTTP, HTTPS만 허용한다.
 
 ```sh
 sudo ufw allow OpenSSH
@@ -148,10 +148,10 @@ sudo ufw enable
 sudo ufw status
 ```
 
-## Deployment Acceptance
+## 배포 완료 기준
 
-- `systemctl status redirect-server` is active.
-- `https://<domain>/health` returns success.
-- `https://<domain>/r?url=<encoded-amazon-url>` returns redirect HTML.
-- Nginx serves HTTPS with a valid certificate.
-- The app is not directly exposed except through local port `3000`.
+- `systemctl status redirect-server`가 active 상태다.
+- `https://<domain>/health`가 정상 응답한다.
+- `https://<domain>/r?url=<encoded-amazon-url>`이 리다이렉트 HTML을 반환한다.
+- Nginx가 유효한 인증서로 HTTPS를 제공한다.
+- 앱은 로컬 포트 `3002` 외에는 직접 노출되지 않는다.
