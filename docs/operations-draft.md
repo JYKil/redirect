@@ -1,4 +1,4 @@
-# 운영 초안
+# 운영 문서
 
 ## 요약
 
@@ -24,6 +24,7 @@
 ```sh
 curl -fsS http://127.0.0.1:3002/health
 curl -fsS https://go.example.com/health
+BASE_URL=https://go.example.com ./scripts/smoke-test.sh
 ```
 
 권장 모니터링:
@@ -41,16 +42,15 @@ curl -fsS https://go.example.com/health
 | 필드 | 예시 | 비고 |
 | --- | --- | --- |
 | `event` | `redirect_request` | 고정 이벤트 이름 |
-| `request_id` | `01hx...` | 요청별 고유 ID |
+| `requestId` | `8f2c...` | 요청별 고유 ID |
 | `result` | `allowed` 또는 `blocked` | 검증 결과 |
 | `reason` | `invalid_host` | 차단 요청에는 필수 |
-| `target_host` | `www.amazon.com` | 전체 URL이 아닌 호스트만 기록 |
-| `target_path_hash` | `sha256:...` | 선택적 문제 추적용 hash |
-| `is_kakaotalk` | `true` | User-Agent에서 파생 |
+| `hostname` | `www.amazon.com` | 전체 URL이 아닌 호스트만 기록 |
+| `target` | `{"protocol":"https:","hostname":"www.amazon.com","pathnameLength":14}` | 전체 URL 대신 요약 정보만 기록 |
+| `isKakaotalk` | `true` | User-Agent에서 파생 |
 | `platform` | `ios`, `android`, `desktop`, `unknown` | User-Agent에서 파생 |
-| `ip_hash` | `sha256:...` | 앱 로그에는 IP hash 사용 권장 |
-| `status_code` | `200` | HTTP 상태 코드 |
-| `duration_ms` | `12` | 서버 처리 시간 |
+| `statusCode` | `200` | HTTP 상태 코드 |
+| `durationMs` | `12` | 서버 처리 시간 |
 
 차단 사유는 안정적인 값을 사용한다.
 
@@ -83,6 +83,12 @@ sudo journalctl -u redirect-server -f
 sudo journalctl -u redirect-server --since '1 hour ago' -p warning
 ```
 
+최근 차단 로그 확인:
+
+```sh
+sudo journalctl -u redirect-server --since '1 hour ago' | grep '"result":"blocked"'
+```
+
 환경 변수 변경 후 재시작:
 
 ```sh
@@ -96,6 +102,12 @@ sudo nginx -t
 sudo systemctl status nginx
 ```
 
+스모크 테스트:
+
+```sh
+BASE_URL=https://go.example.com ./scripts/smoke-test.sh
+```
+
 ## 장애 대응
 
 `/health`가 실패하는 경우:
@@ -104,20 +116,22 @@ sudo systemctl status nginx
 2. `journalctl -u redirect-server --since '15 minutes ago'`로 최근 서비스 로그를 확인한다.
 3. 앱이 `127.0.0.1:3002`에서 로컬 응답하는지 확인한다.
 4. `nginx -t`로 Nginx 설정을 확인한다.
-5. 프로세스가 비정상 상태이면 앱 서비스를 재시작한다.
+5. `BASE_URL=https://go.example.com ./scripts/smoke-test.sh`로 공개 경로를 확인한다.
+6. 프로세스가 비정상 상태이면 앱 서비스를 재시작한다.
 
 리다이렉트가 예상과 다르게 차단되는 경우:
 
 1. 애플리케이션 로그에서 차단 `reason`을 확인한다.
 2. `ALLOWED_HOSTS`가 의도한 정확 일치 호스트만 포함하는지 확인한다.
 3. 알려진 정상 encoded Amazon URL로 테스트한다.
-4. 환경 변수를 바꿨다면 서비스를 재시작한다.
+4. `./scripts/smoke-test.sh`로 정상/차단 기준을 함께 확인한다.
+5. 환경 변수를 바꿨다면 서비스를 재시작한다.
 
 카카오톡 또는 모바일 앱 실행이 실패하는 경우:
 
 1. HTTPS URL이 일반 모바일 브라우저에서 열리는지 확인한다.
 2. 수동 fallback 링크가 동작하는지 확인한다.
-3. 로그의 `is_kakaotalk`, `platform`, 대상 호스트를 비교한다.
+3. 로그의 `isKakaotalk`, `platform`, 대상 호스트를 비교한다.
 4. 앱 설치 기기와 미설치 기기에서 모두 재테스트한다.
 5. 웹 fallback이 성공하면 앱 딥링크 실패는 비치명 문제로 취급한다.
 
@@ -128,7 +142,7 @@ sudo systemctl status nginx
 3. 재시작 전 자동화 테스트를 실행한다.
 4. `sudo systemctl restart redirect-server`로 재시작한다.
 5. 로컬과 공개 `/health`를 확인한다.
-6. 정상 리다이렉트 1개와 차단 리다이렉트 1개를 테스트한다.
+6. `BASE_URL=https://go.example.com ./scripts/smoke-test.sh`를 실행한다.
 7. 최소 5분 동안 로그를 관찰한다.
 
 ## 운영 완료 기준

@@ -1,4 +1,5 @@
 const express = require('express');
+const { randomUUID } = require('crypto');
 
 const { loadConfig } = require('./config');
 const { logger } = require('./logging');
@@ -61,6 +62,19 @@ function getSingleQueryValue(value) {
   return { ok: true, value };
 }
 
+function detectClientContext(userAgent = '') {
+  return {
+    isKakaotalk: userAgent.includes('KAKAOTALK'),
+    platform: /Android/.test(userAgent)
+      ? 'android'
+      : /iPhone|iPad|iPod/.test(userAgent)
+        ? 'ios'
+        : userAgent
+          ? 'desktop'
+          : 'unknown',
+  };
+}
+
 function createApp(options = {}) {
   const app = express();
   const appConfig = loadConfig();
@@ -74,6 +88,13 @@ function createApp(options = {}) {
 
   app.disable('x-powered-by');
 
+  app.use((req, res, next) => {
+    req.requestId = req.get('x-request-id') || randomUUID();
+    req.startedAt = process.hrtime.bigint();
+    res.setHeader('X-Request-Id', req.requestId);
+    next();
+  });
+
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
   });
@@ -81,16 +102,32 @@ function createApp(options = {}) {
   const rateLimitMiddleware = createRateLimitMiddleware({
     windowMs: rateLimitOptions.windowMs || appConfig.rateLimitWindowMs,
     max: rateLimitOptions.max || appConfig.rateLimitMax,
+    onLimit: (req) => {
+      const client = detectClientContext(req.get('user-agent') || '');
+      appLogger.info('redirect_request', {
+        requestId: req.requestId,
+        result: 'blocked',
+        reason: 'rate_limited',
+        statusCode: 429,
+        isKakaotalk: client.isKakaotalk,
+        platform: client.platform,
+      });
+    },
   });
 
   app.get('/r', rateLimitMiddleware, (req, res) => {
+    const client = detectClientContext(req.get('user-agent') || '');
     const queryValue = getSingleQueryValue(req.query.url);
 
     if (!queryValue.ok) {
       appLogger.info('redirect_request', {
+        requestId: req.requestId,
         result: 'blocked',
         reason: queryValue.reason,
         statusCode: 400,
+        isKakaotalk: client.isKakaotalk,
+        platform: client.platform,
+        durationMs: Number((process.hrtime.bigint() - req.startedAt) / 1000000n),
       });
       res.status(400).type('html').send(renderGenericErrorPage());
       return;
@@ -101,9 +138,13 @@ function createApp(options = {}) {
 
     if (!validation.ok) {
       appLogger.info('redirect_request', {
+        requestId: req.requestId,
         result: 'blocked',
         reason: validation.reason,
         statusCode: 400,
+        isKakaotalk: client.isKakaotalk,
+        platform: client.platform,
+        durationMs: Number((process.hrtime.bigint() - req.startedAt) / 1000000n),
       });
       res.status(400).type('html').send(renderGenericErrorPage());
       return;
@@ -118,10 +159,14 @@ function createApp(options = {}) {
     });
 
     appLogger.info('redirect_request', {
+      requestId: req.requestId,
       result: 'allowed',
       hostname: validation.parsedUrl?.hostname,
       targetUrl,
       statusCode: 200,
+      isKakaotalk: client.isKakaotalk,
+      platform: client.platform,
+      durationMs: Number((process.hrtime.bigint() - req.startedAt) / 1000000n),
     });
     res.status(200).type('html').send(html);
   });
@@ -131,5 +176,6 @@ function createApp(options = {}) {
 
 module.exports = {
   createApp,
+  detectClientContext,
   renderGenericErrorPage,
 };

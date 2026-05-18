@@ -1,0 +1,21 @@
+[Unit]
+Description=Redirect Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=redirect
+Group=redirect
+WorkingDirectory=/opt/redirect-server
+EnvironmentFile=/etc/redirect-server.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

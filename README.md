@@ -115,6 +115,18 @@ npm test
 - URL scheme, host suffix 우회, credentials, 길이 제한 검증
 - `/r` rate limit 동작
 
+실행 중인 서버에 대한 스모크 테스트:
+
+```sh
+BASE_URL=http://127.0.0.1:3002 ./scripts/smoke-test.sh
+```
+
+같은 동작을 npm script로도 실행할 수 있습니다.
+
+```sh
+BASE_URL=http://127.0.0.1:3002 npm run smoke
+```
+
 ## 주요 파일
 
 ```text
@@ -127,6 +139,8 @@ src/redirectPage.js       앱 실행 시도 및 fallback HTML
 src/logging.js            민감 정보 제외 로그 유틸
 test/                     자동화 테스트
 docs/                     정책, 배포, 운영 문서
+deploy/                   systemd, Nginx, 환경 변수 샘플
+scripts/smoke-test.sh     배포 후 스모크 테스트
 ```
 
 ## 배포

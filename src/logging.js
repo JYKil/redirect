@@ -57,7 +57,7 @@ function createLogger(options = {}) {
 
     const payload = {
       level: levelName,
-      message,
+      event: message,
       ...sanitizeLogFields(fields),
     };
 

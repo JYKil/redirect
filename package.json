@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "smoke": "./scripts/smoke-test.sh",
     "test": "node --test"
   },
   "dependencies": {

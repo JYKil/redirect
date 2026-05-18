@@ -1,8 +1,8 @@
-# 배포 초안
+# 배포 문서
 
 ## 요약
 
-이 초안은 리다이렉트 서버를 리눅스 미니 PC에서 Node.js 서비스로 실행하고, Nginx와 Let's Encrypt HTTPS 뒤에 배치하는 절차를 정리한다.
+리다이렉트 서버를 리눅스 미니 PC에서 Node.js 서비스로 실행하고, Nginx와 Let's Encrypt HTTPS 뒤에 배치하는 절차를 정리한다.
 
 배포 기본값:
 
@@ -40,7 +40,7 @@ sudo -u redirect npm ci --omit=dev
 
 ## 환경 변수 파일
 
-`/etc/redirect-server.env`를 만든다.
+`deploy/redirect-server.env.example`을 참고해서 `/etc/redirect-server.env`를 만든다.
 
 ```sh
 PORT=3002
@@ -62,7 +62,7 @@ sudo chmod 640 /etc/redirect-server.env
 
 ## systemd 서비스
 
-`/etc/systemd/system/redirect-server.service`를 만든다.
+`deploy/redirect-server.service`를 `/etc/systemd/system/redirect-server.service`로 복사한다.
 
 ```ini
 [Unit]
@@ -98,7 +98,7 @@ sudo systemctl status redirect-server
 
 ## Nginx 리버스 프록시
 
-`/etc/nginx/sites-available/redirect-server`를 만든다.
+`deploy/nginx-redirect-server.conf`를 참고해서 `server_name`을 실제 도메인으로 바꾼 뒤 `/etc/nginx/sites-available/redirect-server`에 배치한다.
 
 ```nginx
 server {
@@ -137,6 +137,12 @@ curl -i https://go.example.com/health
 curl -i 'https://go.example.com/r?url=https%3A%2F%2Fwww.amazon.com%2Fdp%2FB08R283HC3'
 ```
 
+또는 프로젝트의 스모크 테스트를 실행한다.
+
+```sh
+BASE_URL=https://go.example.com ./scripts/smoke-test.sh
+```
+
 ## 방화벽
 
 외부에서는 SSH, HTTP, HTTPS만 허용한다.
@@ -153,5 +159,6 @@ sudo ufw status
 - `systemctl status redirect-server`가 active 상태다.
 - `https://<domain>/health`가 정상 응답한다.
 - `https://<domain>/r?url=<encoded-amazon-url>`이 리다이렉트 HTML을 반환한다.
+- `BASE_URL=https://<domain> ./scripts/smoke-test.sh`가 통과한다.
 - Nginx가 유효한 인증서로 HTTPS를 제공한다.
 - 앱은 로컬 포트 `3002` 외에는 직접 노출되지 않는다.
