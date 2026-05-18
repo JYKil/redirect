@@ -9,7 +9,7 @@
 - 런타임: Node.js LTS
 - 애플리케이션 경로: `/opt/redirect-server`
 - 서비스 사용자: `redirect`
-- 내부 앱 포트: `3002`
+- 내부 앱 포트: `3001`
 - 공개 도메인: `BASE_URL`로 설정, 예: `https://go.example.com`
 - 리버스 프록시: Nginx
 - TLS 인증서: Certbot + Let's Encrypt
@@ -43,7 +43,7 @@ sudo -u redirect npm ci --omit=dev
 `deploy/redirect-server.env.example`을 참고해서 `/etc/redirect-server.env`를 만든다.
 
 ```sh
-PORT=3002
+PORT=3001
 BASE_URL=https://go.example.com
 ALLOWED_HOSTS=amazon.com,www.amazon.com
 FALLBACK_DELAY_MS=1200
@@ -106,7 +106,7 @@ server {
     server_name go.example.com;
 
     location / {
-        proxy_pass http://127.0.0.1:3002;
+        proxy_pass http://127.0.0.1:3001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -161,4 +161,4 @@ sudo ufw status
 - `https://<domain>/r?url=<encoded-amazon-url>`이 리다이렉트 HTML을 반환한다.
 - `BASE_URL=https://<domain> ./scripts/smoke-test.sh`가 통과한다.
 - Nginx가 유효한 인증서로 HTTPS를 제공한다.
-- 앱은 로컬 포트 `3002` 외에는 직접 노출되지 않는다.
+- 앱은 로컬 포트 `3001` 외에는 직접 노출되지 않는다.

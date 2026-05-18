@@ -9,7 +9,7 @@ MVP 기본값:
 - 런타임: Node.js + Express
 - 리다이렉트 엔드포인트: `GET /r?url=<encoded-url>`
 - 헬스체크 엔드포인트: `GET /health`
-- 내부 포트: `3002`
+- 내부 포트: `3001`
 - 공개 기준 URL: `BASE_URL`로 설정
 - 허용 호스트: `ALLOWED_HOSTS`로 설정하며 기본값은 `amazon.com,www.amazon.com`
 - fallback 대기 시간: `1200ms`
@@ -104,7 +104,7 @@ MVP 감지 기준:
 
 | 이름 | 기본값 | 용도 |
 | --- | --- | --- |
-| `PORT` | `3002` | 내부 HTTP 리스너 포트 |
+| `PORT` | `3001` | 내부 HTTP 리스너 포트 |
 | `BASE_URL` | 미설정 | 공개 HTTPS origin, 링크 생성 또는 진단용 |
 | `ALLOWED_HOSTS` | `amazon.com,www.amazon.com` | 쉼표로 구분한 정확 일치 호스트 allowlist |
 | `FALLBACK_DELAY_MS` | `1200` | 앱 실행 시도 후 fallback 대기 시간 |

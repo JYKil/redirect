@@ -13,7 +13,7 @@ GitLab push
   -> docker compose run redirect-server npm test
   -> docker compose up -d
   -> Nginx HTTPS
-  -> http://127.0.0.1:3002
+  -> http://127.0.0.1:3001
   -> redirect-server container
 ```
 
@@ -72,7 +72,7 @@ sudo chmod 640 /etc/redirect-server.env
 실제 도메인에 맞게 `BASE_URL`을 수정한다.
 
 ```sh
-PORT=3002
+PORT=3001
 BASE_URL=https://go.example.com
 ALLOWED_HOSTS=amazon.com,www.amazon.com
 FALLBACK_DELAY_MS=1200
@@ -130,7 +130,7 @@ Webhook 저장 후 `Test > Push events`로 Jenkins Job이 실행되는지 확인
 
 ## Nginx 설정
 
-컨테이너는 호스트의 `127.0.0.1:3002`에만 노출된다. 외부 HTTPS는 Nginx가 담당한다.
+컨테이너는 호스트의 `127.0.0.1:3001`에만 노출된다. 외부 HTTPS는 Nginx가 담당한다.
 
 `deploy/nginx-redirect-server.conf`를 복사해서 도메인을 수정한다.
 
@@ -147,7 +147,7 @@ server {
     server_name go.example.com;
 
     location / {
-        proxy_pass http://127.0.0.1:3002;
+        proxy_pass http://127.0.0.1:3001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -182,7 +182,7 @@ curl -fsS https://go.example.com/health
 
 ## 방화벽
 
-외부에는 SSH, HTTP, HTTPS만 연다. 앱 포트 `3002`는 `127.0.0.1`에만 바인딩되므로 외부로 열 필요가 없다.
+외부에는 SSH, HTTP, HTTPS만 연다. 앱 포트 `3001`는 `127.0.0.1`에만 바인딩되므로 외부로 열 필요가 없다.
 
 ```sh
 sudo ufw allow OpenSSH
@@ -199,8 +199,8 @@ Jenkins 연결 전 서버에서 직접 검증할 수 있다.
 REDIRECT_ENV_FILE=/etc/redirect-server.env docker compose build --pull
 REDIRECT_ENV_FILE=/etc/redirect-server.env docker compose run --rm --no-deps redirect-server npm test
 REDIRECT_ENV_FILE=/etc/redirect-server.env docker compose up -d --force-recreate
-curl -fsS http://127.0.0.1:3002/health
-BASE_URL=http://127.0.0.1:3002 ./scripts/smoke-test.sh
+curl -fsS http://127.0.0.1:3001/health
+BASE_URL=http://127.0.0.1:3001 ./scripts/smoke-test.sh
 ```
 
 공개 도메인까지 확인한다.
@@ -228,18 +228,18 @@ REDIRECT_ENV_FILE=/etc/redirect-server.env docker compose restart redirect-serve
 
 ```sh
 docker compose ps
-curl -fsS http://127.0.0.1:3002/health
+curl -fsS http://127.0.0.1:3001/health
 ```
 
 ## 기존 systemd 배포와의 관계
 
-Docker 배포를 사용하면 `deploy/redirect-server.service` 기반 systemd 서비스는 사용하지 않는다. 기존 systemd 서비스가 이미 떠 있다면 Docker 컨테이너와 포트 `3002`가 충돌할 수 있으므로 중지한다.
+Docker 배포를 사용하면 `deploy/redirect-server.service` 기반 systemd 서비스는 사용하지 않는다. 기존 systemd 서비스가 이미 떠 있다면 Docker 컨테이너와 포트 `3001`가 충돌할 수 있으므로 중지한다.
 
 ```sh
 sudo systemctl disable --now redirect-server
 ```
 
-Nginx 설정은 그대로 사용할 수 있다. 핵심은 Nginx가 `http://127.0.0.1:3002`로 프록시하고, Docker Compose가 컨테이너를 같은 주소에 바인딩하는 것이다.
+Nginx 설정은 그대로 사용할 수 있다. 핵심은 Nginx가 `http://127.0.0.1:3001`로 프록시하고, Docker Compose가 컨테이너를 같은 주소에 바인딩하는 것이다.
 
 ## 완료 기준
 

@@ -7,7 +7,7 @@
 ```text
 카카오톡 링크 클릭
   -> Nginx HTTPS endpoint
-  -> Node.js 앱 http://127.0.0.1:3002
+  -> Node.js 앱 http://127.0.0.1:3001
   -> /r?url=... 요청 검증
   -> JavaScript 포함 HTML 반환
   -> 모바일에서 Amazon 앱 실행 시도
@@ -35,7 +35,7 @@ npm install
 
 ## 실행
 
-기본 포트는 `3002`입니다.
+기본 포트는 `3001`입니다.
 
 ```sh
 npm start
@@ -44,7 +44,7 @@ npm start
 직접 포트를 지정하려면:
 
 ```sh
-PORT=3002 npm start
+PORT=3001 npm start
 ```
 
 ## 엔드포인트
@@ -54,7 +54,7 @@ PORT=3002 npm start
 헬스체크 엔드포인트입니다.
 
 ```sh
-curl http://127.0.0.1:3002/health
+curl http://127.0.0.1:3001/health
 ```
 
 응답:
@@ -68,20 +68,20 @@ curl http://127.0.0.1:3002/health
 검증된 Amazon HTTPS URL에 대해서만 리다이렉트 HTML을 반환합니다.
 
 ```sh
-curl -i 'http://127.0.0.1:3002/r?url=https%3A%2F%2Fwww.amazon.com%2Fdp%2FB08R283HC3'
+curl -i 'http://127.0.0.1:3001/r?url=https%3A%2F%2Fwww.amazon.com%2Fdp%2FB08R283HC3'
 ```
 
 허용되지 않은 URL은 `400`을 반환합니다.
 
 ```sh
-curl -i 'http://127.0.0.1:3002/r?url=https%3A%2F%2Fevil.example%2Fphishing'
+curl -i 'http://127.0.0.1:3001/r?url=https%3A%2F%2Fevil.example%2Fphishing'
 ```
 
 ## 환경 변수
 
 | 이름 | 기본값 | 설명 |
 | --- | --- | --- |
-| `PORT` | `3002` | 내부 HTTP 서버 포트 |
+| `PORT` | `3001` | 내부 HTTP 서버 포트 |
 | `BASE_URL` | 미설정 | 공개 HTTPS origin |
 | `ALLOWED_HOSTS` | `amazon.com,www.amazon.com` | 허용할 정확 일치 host 목록 |
 | `FALLBACK_DELAY_MS` | `1200` | 앱 실행 시도 후 웹 fallback 대기 시간 |
@@ -118,13 +118,13 @@ npm test
 실행 중인 서버에 대한 스모크 테스트:
 
 ```sh
-BASE_URL=http://127.0.0.1:3002 ./scripts/smoke-test.sh
+BASE_URL=http://127.0.0.1:3001 ./scripts/smoke-test.sh
 ```
 
 같은 동작을 npm script로도 실행할 수 있습니다.
 
 ```sh
-BASE_URL=http://127.0.0.1:3002 npm run smoke
+BASE_URL=http://127.0.0.1:3001 npm run smoke
 ```
 
 ## 주요 파일
@@ -145,7 +145,7 @@ scripts/smoke-test.sh     배포 후 스모크 테스트
 
 ## 배포
 
-운영 환경에서는 Nginx가 외부 HTTPS 요청을 받고, 내부 Node.js 앱의 `127.0.0.1:3002`로 전달하는 구조를 사용합니다.
+운영 환경에서는 Nginx가 외부 HTTPS 요청을 받고, 내부 Node.js 앱의 `127.0.0.1:3001`로 전달하는 구조를 사용합니다.
 
 배포 절차는 [docs/deployment-draft.md](./docs/deployment-draft.md)를 참고하세요.
 

@@ -16,8 +16,8 @@ pipeline {
     environment {
         COMPOSE_PROJECT_NAME = 'redirect-server'
         REDIRECT_ENV_FILE = '/etc/redirect-server.env'
-        HEALTH_URL = 'http://127.0.0.1:3002/health'
-        SMOKE_BASE_URL = 'http://127.0.0.1:3002'
+        HEALTH_URL = 'http://127.0.0.1:3001/health'
+        SMOKE_BASE_URL = 'http://127.0.0.1:3001'
     }
 
     stages {

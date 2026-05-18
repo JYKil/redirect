@@ -247,7 +247,7 @@ Agent C: Phase 7 운영 문서, 로그 포맷, 헬스체크 기준 초안 작성
 Wave 1 산출물:
 
 - `docs/redirect-policy.md`: Phase 1 요구사항, URL 검증 정책, fallback 규칙
-- `docs/deployment-draft.md`: Phase 6 Node.js/systemd/Nginx/HTTPS 배포 초안, 내부 포트 `3002`
+- `docs/deployment-draft.md`: Phase 6 Node.js/systemd/Nginx/HTTPS 배포 초안, 내부 포트 `3001`
 - `docs/operations-draft.md`: Phase 7 헬스체크, 로그 포맷, 장애 대응, 업데이트 절차 초안
 
 Phase 1이 완전히 끝나지 않아도 Phase 6과 Phase 7은 초안을 만들 수 있다. 다만 런타임이 Node.js인지 Python인지 정해지면 배포 파일과 운영 문서를 그 선택에 맞춰 수정해야 한다.
@@ -292,7 +292,7 @@ Wave 3 산출물:
 - `deploy/`: systemd 서비스, Nginx 설정, 운영 환경 변수 샘플
 - `scripts/smoke-test.sh`: `/health`, 정상 리다이렉트, 차단 리다이렉트 스모크 테스트
 - `docs/deployment-draft.md`, `docs/operations-draft.md`: 실제 구현과 배포 파일 기준으로 최종 갱신
-- 최종 검증: `npm test`, 로컬 `3002` 스모크 테스트
+- 최종 검증: `npm test`, 로컬 `3001` 스모크 테스트
 
 이 단계는 Phase 2-4 구현 결과가 합쳐진 뒤 진행한다. 특히 테스트와 배포는 실제 엔드포인트 이름, 포트, 환경 변수, 로그 포맷이 확정된 뒤 최종화해야 한다.
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const DEFAULT_PORT = 3002;
+const DEFAULT_PORT = 3001;
 const DEFAULT_ALLOWED_HOSTS = ['amazon.com', 'www.amazon.com'];
 const DEFAULT_FALLBACK_DELAY_MS = 1200;
 const DEFAULT_RATE_LIMIT_WINDOW_MS = 60000;

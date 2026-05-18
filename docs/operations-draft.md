@@ -22,7 +22,7 @@
 권장 로컬 확인 명령:
 
 ```sh
-curl -fsS http://127.0.0.1:3002/health
+curl -fsS http://127.0.0.1:3001/health
 curl -fsS https://go.example.com/health
 BASE_URL=https://go.example.com ./scripts/smoke-test.sh
 ```
@@ -114,7 +114,7 @@ BASE_URL=https://go.example.com ./scripts/smoke-test.sh
 
 1. `systemctl status redirect-server`를 확인한다.
 2. `journalctl -u redirect-server --since '15 minutes ago'`로 최근 서비스 로그를 확인한다.
-3. 앱이 `127.0.0.1:3002`에서 로컬 응답하는지 확인한다.
+3. 앱이 `127.0.0.1:3001`에서 로컬 응답하는지 확인한다.
 4. `nginx -t`로 Nginx 설정을 확인한다.
 5. `BASE_URL=https://go.example.com ./scripts/smoke-test.sh`로 공개 경로를 확인한다.
 6. 프로세스가 비정상 상태이면 앱 서비스를 재시작한다.

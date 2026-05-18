@@ -11,6 +11,6 @@ COPY server.js ./
 COPY src ./src
 COPY scripts ./scripts
 
-EXPOSE 3002
+EXPOSE 3001
 
 CMD ["node", "server.js"]
