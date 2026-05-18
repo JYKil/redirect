@@ -287,4 +287,4 @@ Node.js = URL 검사와 리다이렉트 HTML 생성 담당
 
 Nginx가 반드시 유일한 답은 아니지만, 개인 서버에서 안정적으로 운영하기에는 가장 흔하고 무난한 선택이다.
 
-실제 설치와 설정 절차는 [docs/nginx_setting.md](./docs/nginx_setting.md)를 참고하면 된다.
+실제 설치와 설정 절차는 [nginx_setting.md](./nginx_setting.md)를 참고하면 된다.

@@ -14,7 +14,7 @@
   -> 실패 시 원본 Amazon 웹 URL로 fallback
 ```
 
-HTML과 Nginx가 필요한 이유는 [html-and-nginx-explanation.md](./html-and-nginx-explanation.md)에 쉽게 정리되어 있습니다.
+HTML과 Nginx가 필요한 이유는 [html-and-nginx-explanation.md](./docs/html-and-nginx-explanation.md)에 쉽게 정리되어 있습니다.
 
 ## 요구사항
 
