@@ -149,4 +149,6 @@ scripts/smoke-test.sh     배포 후 스모크 테스트
 
 배포 절차는 [docs/deployment-draft.md](./docs/deployment-draft.md)를 참고하세요.
 
+Jenkins와 GitLab push 기반 Docker 자동 배포 절차는 [docs/jenkins-docker-deployment.md](./docs/jenkins-docker-deployment.md)를 참고하세요.
+
 운영 절차는 [docs/operations-draft.md](./docs/operations-draft.md)를 참고하세요.

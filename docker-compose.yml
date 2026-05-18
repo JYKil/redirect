@@ -1,0 +1,14 @@
+services:
+  redirect-server:
+    build: .
+    image: redirect-server:latest
+    container_name: redirect-server
+    restart: unless-stopped
+    env_file:
+      - ${REDIRECT_ENV_FILE:-./deploy/redirect-server.env.example}
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - TZ=Asia/Seoul
+    ports:
+      - "127.0.0.1:3002:3002"
