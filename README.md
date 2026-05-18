@@ -140,6 +140,9 @@ src/logging.js            민감 정보 제외 로그 유틸
 test/                     자동화 테스트
 docs/                     정책, 배포, 운영 문서
 deploy/                   systemd, Nginx, 환경 변수 샘플
+Dockerfile                컨테이너 이미지 정의
+docker-compose.yml        컨테이너 실행 설정
+Jenkinsfile               Jenkins 배포 파이프라인
 scripts/smoke-test.sh     배포 후 스모크 테스트
 ```
 
@@ -147,8 +150,8 @@ scripts/smoke-test.sh     배포 후 스모크 테스트
 
 운영 환경에서는 Nginx가 외부 HTTPS 요청을 받고, 내부 Node.js 앱의 `127.0.0.1:3001`로 전달하는 구조를 사용합니다.
 
-배포 절차는 [docs/deployment-draft.md](./docs/deployment-draft.md)를 참고하세요.
+Node.js systemd 기반 배포 절차는 [docs/deployment-draft.md](./docs/deployment-draft.md)를 참고하세요.
 
-Jenkins와 GitLab push 기반 Docker 자동 배포 절차는 [docs/jenkins-docker-deployment.md](./docs/jenkins-docker-deployment.md)를 참고하세요.
+Nginx 설치와 HTTPS 리버스 프록시 설정은 [docs/nginx_setting.md](./docs/nginx_setting.md)를 참고하세요.
 
 운영 절차는 [docs/operations-draft.md](./docs/operations-draft.md)를 참고하세요.

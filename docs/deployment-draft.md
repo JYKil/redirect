@@ -98,6 +98,8 @@ sudo systemctl status redirect-server
 
 ## Nginx 리버스 프록시
 
+Nginx 설치, 방화벽, HTTPS 인증서 발급, 문제 해결의 상세 절차는 [nginx_setting.md](./nginx_setting.md)를 기준으로 한다.
+
 `deploy/nginx-redirect-server.conf`를 참고해서 `server_name`을 실제 도메인으로 바꾼 뒤 `/etc/nginx/sites-available/redirect-server`에 배치한다.
 
 ```nginx

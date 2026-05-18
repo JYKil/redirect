@@ -102,6 +102,8 @@ sudo nginx -t
 sudo systemctl status nginx
 ```
 
+Nginx 설정 변경, 인증서 발급, `502 Bad Gateway` 대응은 [nginx_setting.md](./nginx_setting.md)를 참고한다.
+
 스모크 테스트:
 
 ```sh
